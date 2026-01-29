@@ -1,5 +1,6 @@
-const express = require('express')
-const mariadb = require('mariadb')
+import express from 'express'
+import mariadb from 'mariadb'
+import bcrypt from 'bcrypt'
 const app = express()
 const port = 3000
 
@@ -26,16 +27,16 @@ async function test(){
     let db;
     try{
         db = await pool.getConnection();
-        const rows = await db.query("SELECT * FROM etudiant");
-        console.log(rows);
+        const rows = await db.query("SELECT prenom FROM etudiant");
+        const prenoms = rows.map(r => r.prenom);
+        const hash = await bcrypt.hash(prenoms[0],10);
+        return hash;
     }catch(err){
         throw(err);
     }finally {
         if(db) db.end();
     }
 }
-test().then(() => {
-    pool.end();
-});
-console.log("Connection pool created.");
+
+console.log(await test());
 
