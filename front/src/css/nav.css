@@ -1,0 +1,16 @@
+.nav {
+    color:red;
+    margin : 1rem;
+}
+
+header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+}
+
