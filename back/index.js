@@ -5,13 +5,27 @@ import cors from 'cors'
 
 const app = express()
 const port = 3000
-app.use(cors());
-
-app.get('/', async(req, res) => {
-    res.send(await test())
+app.use(cors({
+    origin: ["http://localhost:5173"]
 })
-app.post('/', (req, res) => {
-    res.send('Hello Wozzzzrld!')
+);
+app.use(express.json());
+
+
+app.get('/register', (req, res) => {
+    res.json({ message: "Backend fonctionne !" });
+});
+
+app.post('/register', async(req, res) => {
+    const data = req.body;
+    try{
+        const user = await creation_user(data.pseudo, data.email, data.mdp);
+        console.log(user);
+    }catch(err){
+        throw(err);
+    }finally {
+    }
+
 })
 
 app.get('/hello/:name', (req, res) => {
@@ -30,17 +44,17 @@ const pool = mariadb.createPool({
     port: 3307,
     user: 'root',
     password: 'UnMot2P@sse',
-    database: 'campusplus',
+    database: 'codearena',
 });
 
-async function test(){
+async function creation_user(pseudo, email, mdp){
     let db;
     try{
         db = await pool.getConnection();
-        const rows = await db.query("SELECT prenom FROM etudiant WHERE id = 1");
-        const prenoms = rows.map(r => r.prenom);
-        const hash = await bcrypt.hash(prenoms[0],10);
-        return hash;
+        const hash = await bcrypt.hash(mdp,10);
+        const resultat = await db.query("INSERT INTO users (pseudo, email, mdp) VALUES (?, ?, ?)", [pseudo, email, hash]);
+        console.log('creation user');
+        return resultat.insertId;
     }catch(err){
         throw(err);
     }finally {
@@ -48,5 +62,6 @@ async function test(){
     }
 }
 
-console.log(await test());
+
+
 

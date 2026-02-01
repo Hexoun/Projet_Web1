@@ -6,6 +6,7 @@ function Login() {
     <>
         <Navbar/>
         <p>Login</p>
+        
         <Footer/>
     </>
     );
