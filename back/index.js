@@ -12,9 +12,17 @@ app.use(cors({
 app.use(express.json());
 
 
-app.get('/register', (req, res) => {
-    res.json({ message: "Backend fonctionne !" });
-});
+app.post('/login', async(req, res) => {
+    const data = req.body;
+    try{
+        const user = await auth_user(data.pseudo, data.mdp);
+        console.log(user);
+    }catch(err){
+        throw(err);
+    }finally {
+    }
+
+})
 
 app.post('/register', async(req, res) => {
     const data = req.body;
@@ -52,9 +60,10 @@ async function creation_user(pseudo, email, mdp){
     try{
         db = await pool.getConnection();
         const hash = await bcrypt.hash(mdp,10);
+        const hash2 = await bcrypt.hash(email,10);
         const resultat = await db.query("INSERT INTO users (pseudo, email, mdp) VALUES (?, ?, ?)", [pseudo, email, hash]);
         console.log('creation user');
-        return resultat.insertId;
+        return resultat;
     }catch(err){
         throw(err);
     }finally {
@@ -62,6 +71,20 @@ async function creation_user(pseudo, email, mdp){
     }
 }
 
-
+async function auth_user(pseudo, mdp){
+    let db;
+    try{
+        db = await pool.getConnection();
+        const [mdp_user] = await db.query("SELECT mdp FROM users WHERE pseudo = ?", [pseudo]);
+        const verif = await bcrypt.compare(mdp, mdp_user.mdp);
+        console.log(mdp_user.mdp);
+        console.log(mdp);
+        return verif;
+    }catch(err){
+        throw(err);
+    }finally {
+        if(db) db.end();
+    }
+}
 
 

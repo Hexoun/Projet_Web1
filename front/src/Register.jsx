@@ -49,7 +49,7 @@ function Register() {
                 required
             />
 
-            <button>creer</button>
+            <button>register</button>
         </form>
         <Footer/>
     </>

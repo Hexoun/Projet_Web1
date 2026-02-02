@@ -7,16 +7,10 @@ import Register from './Register.jsx'
 import { useEffect, useState } from "react";
 
 function App() {
-    const [message, setMessage] = useState("");
-    useEffect(() => {
-    fetch("http://localhost:3000")
-        .then(res => res.json())
-        .then(data => setMessage(data.message));
-    }, []);
-
     return(
     <Router>
             <Routes>
+                <Route path="*" element={<Accueil />} />
                 <Route path="/" element={<Accueil />} />
                 <Route path="/Accueil" element={<Accueil />} />
                 <Route path="/Defi" element={<Defi />} />
