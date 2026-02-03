@@ -2,6 +2,7 @@ import express from 'express'
 import mariadb from 'mariadb'
 import bcrypt from 'bcrypt'
 import cors from 'cors'
+import jwt from 'jsonwebtoken'
 
 const app = express()
 const port = 3000
@@ -11,11 +12,14 @@ app.use(cors({
 );
 app.use(express.json());
 
+const JWT_SECRET = process.env.JWT_SECRET;
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1h';
+
 
 app.post('/login', async(req, res) => {
     const data = req.body;
     try{
-        const user = await auth_user(data.pseudo, data.mdp);
+        const user = await auth_user(data.username, data.mdp);
         console.log(user);
     }catch(err){
         throw(err);
@@ -27,7 +31,7 @@ app.post('/login', async(req, res) => {
 app.post('/register', async(req, res) => {
     const data = req.body;
     try{
-        const user = await creation_user(data.pseudo, data.email, data.mdp);
+        const user = await creation_user(data.username, data.email, data.mdp);
         console.log(user);
     }catch(err){
         throw(err);
@@ -35,6 +39,19 @@ app.post('/register', async(req, res) => {
     }
 
 })
+
+app.get('/classement', async(req, res) => {
+    const data = req.body;
+    try{
+        const user = await classements(data.username, data.point);
+        console.log(user);
+    }catch(err){
+        throw(err);
+    }finally {
+    }
+
+})
+
 
 app.get('/hello/:name', (req, res) => {
     const name = req.params.name;
@@ -55,13 +72,13 @@ const pool = mariadb.createPool({
     database: 'codearena',
 });
 
-async function creation_user(pseudo, email, mdp){
+async function creation_user(username, email, mdp){
     let db;
     try{
         db = await pool.getConnection();
         const hash = await bcrypt.hash(mdp,10);
         const hash2 = await bcrypt.hash(email,10);
-        const resultat = await db.query("INSERT INTO users (pseudo, email, mdp) VALUES (?, ?, ?)", [pseudo, email, hash]);
+        const resultat = await db.query("INSERT INTO users (username, email, mdp) VALUES (?, ?, ?)", [username, hash2, hash]);
         console.log('creation user');
         return resultat;
     }catch(err){
@@ -71,11 +88,18 @@ async function creation_user(pseudo, email, mdp){
     }
 }
 
-async function auth_user(pseudo, mdp){
+async function auth_user(username, mdp){
     let db;
     try{
         db = await pool.getConnection();
-        const [mdp_user] = await db.query("SELECT mdp FROM users WHERE pseudo = ?", [pseudo]);
+        
+        const [user] = await db.query("SELECT username FROM users WHERE username = ?", [username]);
+        if(!user){
+            return false;
+        }
+
+
+        const [mdp_user] = await db.query("SELECT mdp FROM users WHERE username = ?", [username]);
         const verif = await bcrypt.compare(mdp, mdp_user.mdp);
         console.log(mdp_user.mdp);
         console.log(mdp);
@@ -87,4 +111,23 @@ async function auth_user(pseudo, mdp){
     }
 }
 
+
+async function classements(){
+    let db;
+    try{
+        db = await pool.getConnection();
+        const top = await db.query("SELECT username, total_point FROM users ORDER BY total_point DESC LIMIT 10" );
+        console.log(top[4]);
+        return top;
+    }catch(err){
+        throw(err);
+    }finally {
+        if(db) db.end();
+    }
+}
+
+classements()
+    .then(result => {
+        console.log(result);
+    })
 

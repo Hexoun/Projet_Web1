@@ -4,7 +4,7 @@ import { useState } from "react"
 
 function Login() {
 
-    const [pseudo, setPseudo] = useState("");
+    const [username, setUserName] = useState("");
     const [mdp, setMdp] = useState("");
     const handleSubmit = async (e) => {
     e.preventDefault();
@@ -13,7 +13,7 @@ function Login() {
     const res = await fetch("http://localhost:3000/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pseudo, mdp })
+        body: JSON.stringify({ username, mdp })
     });
     
     } catch (err) {
@@ -27,10 +27,10 @@ function Login() {
         <Navbar/>
         <p>Login</p>
         <form onSubmit={handleSubmit}>
-            <label htmlFor='pseudo'>pseudo:</label>
+            <label htmlFor='username'>username:</label>
             <input
                 type="text"
-                onChange={(e) => setPseudo(e.target.value)}
+                onChange={(e) => setUserName(e.target.value)}
                 required
             />
 

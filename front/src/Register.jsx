@@ -3,7 +3,7 @@ import Footer from './Footer.jsx'
 import { useState } from "react"
 
 function Register() {
-    const [pseudo, setPseudo] = useState("");
+    const [username, setUserName] = useState("");
     const [email, setEmail] = useState("");
     const [mdp, setMdp] = useState("");
     const handleSubmit = async (e) => {
@@ -13,7 +13,7 @@ function Register() {
     const res = await fetch("http://localhost:3000/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pseudo, email, mdp })
+        body: JSON.stringify({ username, email, mdp })
     });
 
     } catch (err) {
@@ -28,10 +28,10 @@ function Register() {
         <Navbar/>
         <p>Register</p>
         <form onSubmit={handleSubmit}>
-            <label htmlFor='pseudo'>pseudo:</label>
+            <label htmlFor='username'>username:</label>
             <input
                 type="text"
-                onChange={(e) => setPseudo(e.target.value)}
+                onChange={(e) => setUserName(e.target.value)}
                 required
             />
 
