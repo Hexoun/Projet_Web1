@@ -1,4 +1,5 @@
 import express from 'express'
+import session from 'express-session'
 import mariadb from 'mariadb'
 import bcrypt from 'bcrypt'
 import cors from 'cors'
@@ -40,11 +41,11 @@ app.post('/register', async(req, res) => {
 
 })
 
-app.get('/classement', async(req, res) => {
-    const data = req.body;
+app.get('/classement',async(req, res) => {
     try{
-        const user = await classements(data.username, data.point);
+        const user = await classements();
         console.log(user);
+        res.send(user);
     }catch(err){
         throw(err);
     }finally {
@@ -97,8 +98,6 @@ async function auth_user(username, mdp){
         if(!user){
             return false;
         }
-
-
         const [mdp_user] = await db.query("SELECT mdp FROM users WHERE username = ?", [username]);
         const verif = await bcrypt.compare(mdp, mdp_user.mdp);
         console.log(mdp_user.mdp);
@@ -130,4 +129,3 @@ classements()
     .then(result => {
         console.log(result);
     })
-
