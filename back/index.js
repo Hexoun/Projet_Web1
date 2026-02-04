@@ -1,10 +1,11 @@
 import express from 'express'
-import session from 'express-session'
 import mariadb from 'mariadb'
 import bcrypt from 'bcrypt'
 import cors from 'cors'
 import jwt from 'jsonwebtoken'
+import dotenv from 'dotenv'
 
+dotenv.config()
 const app = express()
 const port = 3000
 app.use(cors({
@@ -17,17 +18,41 @@ const JWT_SECRET = process.env.JWT_SECRET;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1h';
 
 
+
+
+
 app.post('/login', async(req, res) => {
+    let db;
+    db = await pool.getConnection();
+    console.log("dzqdzq");
     const data = req.body;
     try{
         const user = await auth_user(data.username, data.mdp);
-        console.log(user);
+        if(user){
+            const token = jwt.sign(
+            { 
+                username: user.username, 
+            },
+            JWT_SECRET,
+            { expiresIn: JWT_EXPIRES_IN }
+        );
+
+        res.json({
+            success: true,
+            token,
+            user: {
+                username: user.username,
+            }
+        });
+        }
     }catch(err){
         throw(err);
     }finally {
     }
 
 })
+
+
 
 app.post('/register', async(req, res) => {
     const data = req.body;
@@ -76,10 +101,12 @@ const pool = mariadb.createPool({
 async function creation_user(username, email, mdp){
     let db;
     try{
+
         db = await pool.getConnection();
-        const hash = await bcrypt.hash(mdp,10);
-        const hash2 = await bcrypt.hash(email,10);
-        const resultat = await db.query("INSERT INTO users (username, email, mdp) VALUES (?, ?, ?)", [username, hash2, hash]);
+        const hash = process.env.hash ||10;
+        const mdp_hash = await bcrypt.hash(mdp,hash);
+        const email_hash = await bcrypt.hash(email,hash);
+        const resultat = await db.query("INSERT INTO users (username, email, mdp) VALUES (?, ?, ?)", [username, email_hash, mdp_hash]);
         console.log('creation user');
         return resultat;
     }catch(err){
@@ -102,6 +129,7 @@ async function auth_user(username, mdp){
         const verif = await bcrypt.compare(mdp, mdp_user.mdp);
         console.log(mdp_user.mdp);
         console.log(mdp);
+        console.log(verif);
         return verif;
     }catch(err){
         throw(err);
