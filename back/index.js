@@ -2,49 +2,25 @@ import express from 'express'
 import mariadb from 'mariadb'
 import bcrypt from 'bcrypt'
 import cors from 'cors'
-import jwt from 'jsonwebtoken'
 import dotenv from 'dotenv'
 
 dotenv.config()
 const app = express()
-const port = 3000
+const port = process.env.PORT
 app.use(cors({
     origin: ["http://localhost:5173"]
 })
 );
 app.use(express.json());
 
-const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '1h';
-
-
-
 
 
 app.post('/login', async(req, res) => {
     let db;
     db = await pool.getConnection();
-    console.log("dzqdzq");
     const data = req.body;
     try{
         const user = await auth_user(data.username, data.mdp);
-        if(user){
-            const token = jwt.sign(
-            { 
-                username: user.username, 
-            },
-            JWT_SECRET,
-            { expiresIn: JWT_EXPIRES_IN }
-        );
-
-        res.json({
-            success: true,
-            token,
-            user: {
-                username: user.username,
-            }
-        });
-        }
     }catch(err){
         throw(err);
     }finally {
@@ -79,11 +55,6 @@ app.get('/classement',async(req, res) => {
 })
 
 
-app.get('/hello/:name', (req, res) => {
-    const name = req.params.name;
-    res.send(`Hello ${name}!`);
-});
-
 
 app.listen(port, () => {
     console.log(`Example app listening on port ${port}`)
@@ -91,12 +62,13 @@ app.listen(port, () => {
 
 
 const pool = mariadb.createPool({
-    host: 'localhost',
-    port: 3307,
-    user: 'root',
-    password: 'UnMot2P@sse',
-    database: 'codearena',
+    host: process.env.DB_HOST,
+    port: process.env.DB_PORT,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
 });
+
 
 async function creation_user(username, email, mdp){
     let db;
@@ -144,7 +116,6 @@ async function classements(){
     try{
         db = await pool.getConnection();
         const top = await db.query("SELECT username, total_point FROM users ORDER BY total_point DESC LIMIT 10" );
-        console.log(top[4]);
         return top;
     }catch(err){
         throw(err);
@@ -153,7 +124,3 @@ async function classements(){
     }
 }
 
-classements()
-    .then(result => {
-        console.log(result);
-    })

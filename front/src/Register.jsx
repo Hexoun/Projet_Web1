@@ -1,6 +1,7 @@
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import { useState } from "react"
+import './css/register.css'
 
 function Register() {
     const [username, setUserName] = useState("");
@@ -26,6 +27,7 @@ function Register() {
     return(
     <>
         <Navbar/>
+        <div className='register'>
         <p>Register</p>
         <form onSubmit={handleSubmit}>
             <label htmlFor='username'>username:</label>
@@ -51,6 +53,7 @@ function Register() {
 
             <button>register</button>
         </form>
+        </div>
         <Footer/>
     </>
     );

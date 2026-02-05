@@ -1,6 +1,8 @@
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import { useEffect, useState } from "react"
+import './css/classement.css'
+
 
 
 function Classement() {
@@ -24,14 +26,15 @@ function Classement() {
     return(
     <>
         <Navbar/>
-        <p>Classement</p>
+        <div className='classement'>
+        <h1>Classement</h1>
 
         <ol>
             {users.map((user, index) =>(
                 <li key={`${user.username}-${index}`}>{user.username} {user.total_point}</li>
             ))}
         </ol>
-
+        </div>
         <Footer/>
     </>
     );

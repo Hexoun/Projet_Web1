@@ -1,7 +1,7 @@
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import { useState } from "react"
-
+import './css/login.css'
 function Login() {
 
     const [username, setUserName] = useState("");
@@ -25,7 +25,8 @@ function Login() {
     return(
     <>
         <Navbar/>
-        <p>Login</p>
+        <div className='login'>
+        <h1>Login</h1>
         <form onSubmit={handleSubmit}>
             <label htmlFor='username'>username:</label>
             <input
@@ -36,13 +37,14 @@ function Login() {
 
             <label htmlFor='mdp'>Mdp:</label>
             <input
-                type="text"
+                type="password"
                 onChange={(e) => setMdp(e.target.value)}
                 required
             />
 
             <button>login</button>
         </form>
+        </div>
         <Footer/>
     </>
     );
