@@ -35,7 +35,7 @@ function Login() {
                 required
             />
 
-            <label htmlFor='mdp'>Mdp:</label>
+            <label htmlFor='mdp'>password:</label>
             <input
                 type="password"
                 onChange={(e) => setMdp(e.target.value)}

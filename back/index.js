@@ -75,9 +75,8 @@ async function creation_user(username, email, mdp){
     try{
 
         db = await pool.getConnection();
-        const hash = process.env.hash ||10;
-        const mdp_hash = await bcrypt.hash(mdp,hash);
-        const email_hash = await bcrypt.hash(email,hash);
+        const mdp_hash = await bcrypt.hash(mdp,10);
+        const email_hash = await bcrypt.hash(email,10);
         const resultat = await db.query("INSERT INTO users (username, email, mdp) VALUES (?, ?, ?)", [username, email_hash, mdp_hash]);
         console.log('creation user');
         return resultat;
